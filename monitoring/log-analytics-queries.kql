@@ -1,0 +1,22 @@
+// List all Storage Blob logs in the last 24 hours
+StorageBlobLogs
+| where TimeGenerated > ago(24h)
+| sort by TimeGenerated desc
+
+// Count operations by type
+StorageBlobLogs
+| where TimeGenerated > ago(24h)
+| summarize count() by OperationName
+| sort by count_ desc
+
+// Find failed requests (client or server errors)
+StorageBlobLogs
+| where TimeGenerated > ago(24h)
+| where StatusCode >= 400
+| project TimeGenerated, OperationName, StatusCode, Uri, CallerIpAddress
+
+// Check for throttling or server issues
+StorageBlobLogs
+| where TimeGenerated > ago(24h)
+| where StatusCode in (429, 500, 503)
+| summarize count() by StatusCode
